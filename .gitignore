@@ -1,0 +1,35 @@
+# ===== Keil build output (only under Project/) =====
+Project/Objects/
+Project/Listings/
+Project/DebugConfig/
+
+# ===== Keil temp files =====
+*.bak
+*.dep
+*.crf
+*.o
+*.d
+*.axf
+*.hex
+*.map
+*.lst
+*.lnp
+*.scvd
+*.htm
+*.build_log.htm
+
+# ===== Keil user settings (personal config) =====
+*.uvoptx              
+*.uvguix.*           
+
+# ===== CMSIS =====
+Project/RTE/
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+
+# ===== Editor =====
+*.swp
+*.swo
+*~
