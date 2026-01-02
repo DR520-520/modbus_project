@@ -7,25 +7,30 @@
 #include <string.h>
 #include "FREERTOS.h"
 #include "task.h"
+#include "queue.h"
 
-const char *taskStart = "mainTask";
-const char *task_1 = "ledToggleTask";
+/*====================================任务名=============================================*/
+const char *task_1 = "usartRecieveData";
 
-void ledToggle(void ) {
+/*====================================队列句柄=============================================*/
+QueueHandle_t xQueueUsart;
+	
+/*====================================任务函数=============================================*/
+
+void usartRecieveData(void) {
+	BaseType_t xQueueUsartRecieve;
+	USART_RxFrame usartBuffer;
 	while(1) {
+		xQueueUsartRecieve = xQueueReceive(xQueueUsart, &usartBuffer, portMAX_DELAY);
+		if(xQueueUsartRecieve == pdTRUE) {
+			usart_PrintData(&usartBuffer);
+		}
 	}
 }
-
-
-void mainTaskStart(void) {
-	taskENTER_CRITICAL();
-	xTaskCreate((TaskFunction_t)ledToggle, task_1, 1024, NULL, 2, NULL);
-	vTaskDelete(NULL);
-	taskEXIT_CRITICAL();
-}
-
+/*====================================其他=============================================*/
 void Delay(__IO u32 nCount); 
-
+void LCD_Test(void);
+/*====================================主函数=============================================*/
 int main(void)
 {
 	NVIC_PriorityGroupConfig(NVIC_PriorityGroup_4);
@@ -51,15 +56,18 @@ int main(void)
   LCD_SetTransparency(0xFF);
 	LCD_Clear(LCD_COLOR_BLACK);
 
-//	LCD_SetColors(LCD_COLOR_WHITE,LCD_COLOR_BLACK);	
+	LCD_SetColors(LCD_COLOR_WHITE,LCD_COLOR_BLACK);	
 //	LCD_DisplayStringLineEx(0,0,32,32,(uint8_t* )"Hello World",0);
-
-//	xTaskCreate((TaskFunction_t)mainTaskStart, taskStart, 1024, NULL, 1, NULL);
-//	vTaskStartScheduler();
-	printf("DR");
-	while(1) {
-		
+	
+/*====================================队列创建=============================================*/
+	xQueueUsart = xQueueCreate(10, sizeof(USART_RxFrame));
+	if(xQueueUsart == NULL) {
+		printf("xQueueUsart create failed!!\n");
 	}
+/*====================================任务创建=============================================*/
+	xTaskCreate((TaskFunction_t)usartRecieveData, task_1, 2048, NULL, 3, NULL);
+	vTaskStartScheduler();
+
 }
 
 /*用于测试各种液晶的函数*/

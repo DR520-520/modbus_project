@@ -3,6 +3,8 @@
 
 #include "stm32f4xx.h"
 #include <stdio.h>
+#include "bsp_lcd.h"
+#include <string.h>
 
 #define		USART0_RX_BUFSIZE		2048
 #define 	NUM 					10
@@ -32,6 +34,6 @@ extern USART_FrameQueen rx_frameQueen;
 void usart1_Init(uint32_t baudrate);
 void damInit(void);
 void usart0_PtrInit(void);
-void usart_PrintData(void);
+void usart_PrintData(USART_RxFrame *usartBuffer);
 	
 #endif

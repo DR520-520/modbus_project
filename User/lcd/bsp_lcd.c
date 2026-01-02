@@ -1,6 +1,6 @@
 #include "bsp_lcd.h"
-
-
+#include <string.h>
+#include <stdarg.h>
 
 /** @addtogroup Utilities
   * @{
@@ -2068,7 +2068,20 @@ static void LCD_GPIO_Config(void)
 #endif
 }
 
-
+// 直接整合的版本
+void LCD_DisplayFormatString(uint8_t line, const char *format, ...) {
+    char dispBuff[100];
+    va_list args;
+    
+    // 使用系统自带的 vsnprintf
+    va_start(args, format);
+    vsnprintf(dispBuff, sizeof(dispBuff), format, args);
+    va_end(args);
+    
+    // 清屏并显示
+    //LCD_ClearLine(LINE(line));
+    LCD_DisplayStringLine_EN_CH(LINE(line), (uint8_t*)dispBuff);
+}
 
 
 //#endif

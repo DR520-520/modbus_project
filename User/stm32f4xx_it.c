@@ -33,6 +33,12 @@
 #include "usart.h"
 #include "FreeRTOS.h"
 #include "task.h"
+#include "queue.h"
+
+/*====================================外部引用=============================================*/
+extern QueueHandle_t xQueueUsart;
+
+/*====================================中断函数=============================================*/
 /** @addtogroup STM32F429I_DISCOVERY_Examples
   * @{
   */
@@ -150,6 +156,8 @@ void SysTick_Handler(void)
 }
 
 void USART1_IRQHandler(void) {
+	BaseType_t xHigherPriorityTaskWoken;
+  xHigherPriorityTaskWoken = pdFALSE;
 	if(USART_GetITStatus(USART1, USART_IT_IDLE) == SET) {
 		volatile uint32_t temp;
 		uint8_t nextWrite;
@@ -183,10 +191,20 @@ void USART1_IRQHandler(void) {
         }
 				
 		rx_frameQueen.framesBuffer[rx_frameQueen.frameWriteIdx].frame_Start = usart_rxBufferPtr.start;
-		rx_frameQueen.framesBuffer[rx_frameQueen.frameWriteIdx].frame_Len = usart_rxBufferPtr.len;
+		rx_frameQueen.framesBuffer[rx_frameQueen.frameWriteIdx].frame_Len = usart_rxBufferPtr.len;				
+/*====================================队列发送=============================================*/	
+		BaseType_t xQueueUsartISR;
+		xQueueUsartISR = xQueueSendFromISR(xQueueUsart, &rx_frameQueen.framesBuffer[rx_frameQueen.frameWriteIdx], 
+																			&xHigherPriorityTaskWoken);	
+		if(xQueueUsartISR != pdTRUE) {
+			printf("send xQueueUsart failed!!\n");
+		}
+/*====================================END=============================================*/
 		rx_frameQueen.frameWriteIdx = nextWrite;
+		portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
 	}
 }
+
 /******************************************************************************/
 /*                 STM32F4xx Peripherals Interrupt Handlers                   */
 /*  Add here the Interrupt Handler for the used peripheral(s) (PPP), for the  */

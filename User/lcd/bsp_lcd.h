@@ -468,7 +468,7 @@ void LCD_DisplayStringLineEx(uint16_t x, //显示的x点
 														 uint8_t *ptr,				//显示的字符内容
 														 uint16_t DrawModel);  //是否反色显示
 
-
+void LCD_DisplayFormatString(uint8_t line, const char *format, ...);
 
 /**
   * @}

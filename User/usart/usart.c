@@ -37,11 +37,11 @@ void usart1_Init(uint32_t baudrate) {
 	USART_Init(USART1, &USART_InitStruct);
 	
 	//NVIC配置
-	NVIC_PriorityGroupConfig(NVIC_PriorityGroup_2);
+	NVIC_PriorityGroupConfig(NVIC_PriorityGroup_4);
 	NVIC_InitTypeDef NVIC_InitStruct;
 	NVIC_InitStruct.NVIC_IRQChannel = USART1_IRQn;
-	NVIC_InitStruct.NVIC_IRQChannelPreemptionPriority = 1;
-	NVIC_InitStruct.NVIC_IRQChannelSubPriority = 1;
+	NVIC_InitStruct.NVIC_IRQChannelPreemptionPriority = 5;
+	NVIC_InitStruct.NVIC_IRQChannelSubPriority = 0;
 	NVIC_InitStruct.NVIC_IRQChannelCmd = ENABLE;
 	NVIC_Init(&NVIC_InitStruct);
 	
@@ -49,7 +49,6 @@ void usart1_Init(uint32_t baudrate) {
 	damInit();
 	//USART中断使能
 	USART_ITConfig(USART1, USART_IT_IDLE, ENABLE);
-	USART_ITConfig(USART1, USART_IT_RXNE, ENABLE);
 	//USART的DMA使能
 	USART_DMACmd(USART1, USART_DMAReq_Rx, ENABLE);
 	USART_Cmd(USART1, ENABLE);
@@ -90,22 +89,22 @@ void usart0_PtrInit(void) {
 	rx_frameQueen.frameReadIdx = 0;
 }
 
-void usart_PrintData(void) {
+char buffer[2048];
+void usart_PrintData(USART_RxFrame *usartBuffer) {
+	memset(buffer, 0, sizeof(buffer));
 	if(rx_frameQueen.frameReadIdx != rx_frameQueen.frameWriteIdx) {
-            uint16_t start = rx_frameQueen.framesBuffer[rx_frameQueen.frameReadIdx].frame_Start;
-            uint16_t len = rx_frameQueen.framesBuffer[rx_frameQueen.frameReadIdx].frame_Len;
-            
-            for(uint16_t i = 0; i < len; i++) {
-                uint16_t pos = (start + i) % USART0_RX_BUFSIZE;
-                printf("%c", USART_RxBuffer[pos]);
-            }
-            printf("\n");
-            
-            rx_frameQueen.frameReadIdx++;
-            if(rx_frameQueen.frameReadIdx >= NUM) {
-                rx_frameQueen.frameReadIdx = 0;
-            }
-        }
+		for(uint16_t i = 0; i < usartBuffer->frame_Len; i++) {
+			uint16_t pos = (usartBuffer->frame_Start + i) % USART0_RX_BUFSIZE;
+			buffer[i] = USART_RxBuffer[pos];
+      printf("%c", USART_RxBuffer[pos]);
+    }
+    printf("\n");
+    LCD_DisplayFormatString(LINE(0), "val = %s", buffer);
+    rx_frameQueen.frameReadIdx++;
+    if(rx_frameQueen.frameReadIdx >= NUM) {
+       rx_frameQueen.frameReadIdx = 0;
+      }
+   }
 }
 
 int fputc(int ch, FILE *f)
